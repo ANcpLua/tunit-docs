@@ -125,12 +125,12 @@ export JUNIT_XML_OUTPUT_PATH=/path/to/output.xml
 
 ### TUNIT\_MAX\_PARALLEL\_TESTS
 
-Sets the maximum number of tests that can run in parallel.
+Sets the maximum number of tests that can run in parallel. The default is 2 x the processor count.
 
 ```
 export TUNIT_MAX_PARALLEL_TESTS=4    # Limit to 4 concurrent tests
 
-export TUNIT_MAX_PARALLEL_TESTS=0    # Unlimited parallelism
+export TUNIT_MAX_PARALLEL_TESTS=0    # Use the default limit (2 x CPU cores)
 ```
 
 **Equivalent to:** `--maximum-parallel-tests`
@@ -138,6 +138,66 @@ export TUNIT_MAX_PARALLEL_TESTS=0    # Unlimited parallelism
 **Programmatic equivalent:** `context.Settings.Parallelism.MaximumParallelTests` (see [Programmatic Configuration](/docs/reference/programmatic-configuration.md))
 
 **Note:** Command-line arguments take precedence over environment variables.
+
+### TUNIT\_ADAPTIVE\_PARALLELISM
+
+**Experimental.** Set to `1`, `true` or `yes` to let TUnit change the number of tests that run in parallel while the run is in progress, based on machine load and on whether a higher limit completes more tests per second. `TUNIT_MAX_PARALLEL_TESTS`, when set, is the highest the limit goes. See [Adaptive Parallelism](/docs/execution/parallelism.md#adaptive-parallelism).
+
+```
+export TUNIT_ADAPTIVE_PARALLELISM=1
+```
+
+**Equivalent to:** `--adaptive-parallelism`
+
+**Programmatic equivalent:** `context.Settings.Parallelism.Adaptive = true` (see [Programmatic Configuration](/docs/reference/programmatic-configuration.md))
+
+**Note:** Any one of the flag, the environment variable and the programmatic setting enables it.
+
+### TUNIT\_ADAPTIVE\_MIN\_PARALLEL\_TESTS and TUNIT\_ADAPTIVE\_MAX\_PARALLEL\_TESTS
+
+**Experimental.** The lowest and the highest number of parallel tests adaptive parallelism goes to. Each takes a positive integer and has no effect unless adaptive parallelism is enabled. See [Bounds](/docs/execution/parallelism.md#bounds).
+
+```
+export TUNIT_ADAPTIVE_MIN_PARALLEL_TESTS=1     # Memory pressure may take the limit down to 1
+
+export TUNIT_ADAPTIVE_MAX_PARALLEL_TESTS=64    # The limit may go as high as 64
+```
+
+**Equivalent to:** `--adaptive-min-parallel-tests` and `--adaptive-max-parallel-tests`
+
+**Programmatic equivalent:** `context.Settings.Parallelism.AdaptiveMinimumParallelTests` and `AdaptiveMaximumParallelTests` (see [Programmatic Configuration](/docs/reference/programmatic-configuration.md))
+
+**Note:** Command-line arguments take precedence over environment variables.
+
+### TUNIT\_SHARED\_PARALLEL\_BUDGET
+
+**Experimental.** Names a parallel test limit that this process splits with every other test process on the machine that sets the same name. Use it when a CI job runs several test projects at once, so that together they run one machine's worth of tests and not one each. See [Sharing the Limit Between Test Processes](/docs/execution/parallelism.md#sharing-the-limit-between-test-processes).
+
+```
+export TUNIT_SHARED_PARALLEL_BUDGET=ci-tests
+```
+
+**Note:** There is no command-line equivalent: the name has to reach every test process, which an environment variable set once for the job does.
+
+### TUNIT\_DISABLE\_THREADPOOL\_TUNING
+
+By default, TUnit watches the thread pool while tests run. If queued work waits for a thread while most CPUs are idle (a sign that tests are blocking), TUnit raises the pool's minimum worker thread count to the maximum number of parallel tests plus one per processor, and doubles it while starvation continues, up to 64 per processor. This stops blocking tests from delaying timers and timeouts in other tests while the pool slowly adds threads. TUnit never lowers a minimum that you configured yourself. Set this variable to `1`, `true` or `yes` to turn the behavior off.
+
+```
+export TUNIT_DISABLE_THREADPOOL_TUNING=1
+```
+
+**Programmatic equivalent:** `context.Settings.Execution.ThreadPoolTuningEnabled = false` (see [Programmatic Configuration](/docs/reference/programmatic-configuration.md))
+
+**Note:** The environment variable takes precedence over the programmatic setting.
+
+### TUNIT\_DISABLE\_JIT\_WARMUP
+
+When a test run starts, TUnit compiles the engine's own startup code on a background thread while the test platform is still initializing. This shortens startup, which matters most for short runs. It is skipped on single-core machines and under Native AOT. Set this variable to `1`, `true` or `yes` to turn the behavior off.
+
+```
+export TUNIT_DISABLE_JIT_WARMUP=1
+```
 
 ### TUNIT\_EXECUTION\_MODE
 
@@ -157,6 +217,18 @@ export TUNIT_EXECUTION_MODE=reflection
 **Equivalent to:** `--reflection` flag (when set to `reflection`).
 
 **Priority:** AOT platform check > `--reflection` flag > `[ReflectionMode]` assembly attribute > this environment variable > built-in default.
+
+### TUNIT\_LOG\_LEVEL
+
+Sets the minimum log level when `--log-level` is not passed: `Trace`, `Debug`, `Information`, `Warning`, `Error`, `Critical` or `None`. Case does not matter. A value that is not one of these names, including a number or a list of names, is ignored.
+
+```
+export TUNIT_LOG_LEVEL=Debug
+```
+
+**Equivalent to:** `--log-level`. The flag wins when both are set.
+
+**Use case:** Turning on diagnostics in CI without changing the test arguments.
 
 ### TUNIT\_DISCOVERY\_DIAGNOSTICS
 
@@ -326,19 +398,25 @@ When the same setting is configured in multiple places, TUnit follows this prior
 
 ## Summary Table
 
-| Environment Variable            | Equivalent Flag            | Description                                                                                                                          |
-| ------------------------------- | -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| `TUNIT_DISABLE_LOGO`            | `--disable-logo`           | Disables ASCII art logo                                                                                                              |
-| `TUNIT_GITHUB_REPORTER_STYLE`   | `--github-reporter-style`  | GitHub reporter style                                                                                                                |
-| `TUNIT_DISABLE_GITHUB_REPORTER` | -                          | Disables GitHub reporter                                                                                                             |
-| `TUNIT_DISABLE_JUNIT_REPORTER`  | -                          | Disables JUnit reporter                                                                                                              |
-| `TUNIT_ENABLE_JUNIT_REPORTER`   | -                          | Enables JUnit reporter                                                                                                               |
-| `TUNIT_DISABLE_HTML_REPORTER`   | -                          | Disables HTML report generation (`context.Settings.Reporting.HtmlReportEnabled = false`)                                             |
-| `TUNIT_DISABLE_JSON_REPORT`     | -                          | Disables the machine-readable JSON sidecar (`context.Settings.Reporting.JsonReportEnabled = false`)                                  |
-| `TUNIT_DISABLE_ARTIFACT_UPLOAD` | -                          | Keeps the HTML report file but skips the GitHub Actions artifact upload (`context.Settings.Reporting.ArtifactUploadEnabled = false`) |
-| `JUNIT_XML_OUTPUT_PATH`         | -                          | JUnit output path                                                                                                                    |
-| `TUNIT_MAX_PARALLEL_TESTS`      | `--maximum-parallel-tests` | Max parallel tests                                                                                                                   |
-| `TUNIT_EXECUTION_MODE`          | `--reflection`             | Selects source-generation (`sourcegeneration`/`aot`) or `reflection` execution mode                                                  |
-| `TUNIT_DISCOVERY_DIAGNOSTICS`   | -                          | Enables discovery-time diagnostics (`1` to enable)                                                                                   |
-| `TUNIT_DIAGNOSTIC_CAST`         | -                          | Enables `CastHelper` conversion diagnostics (`true` to enable)                                                                       |
-| `TUNIT_ENABLE_IDE_STREAMING`    | -                          | Enable real-time IDE output streaming                                                                                                |
+| Environment Variable                | Equivalent Flag                 | Description                                                                                                                          |
+| ----------------------------------- | ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| `TUNIT_DISABLE_LOGO`                | `--disable-logo`                | Disables ASCII art logo                                                                                                              |
+| `TUNIT_GITHUB_REPORTER_STYLE`       | `--github-reporter-style`       | GitHub reporter style                                                                                                                |
+| `TUNIT_DISABLE_GITHUB_REPORTER`     | -                               | Disables GitHub reporter                                                                                                             |
+| `TUNIT_DISABLE_JUNIT_REPORTER`      | -                               | Disables JUnit reporter                                                                                                              |
+| `TUNIT_ENABLE_JUNIT_REPORTER`       | -                               | Enables JUnit reporter                                                                                                               |
+| `TUNIT_DISABLE_HTML_REPORTER`       | -                               | Disables HTML report generation (`context.Settings.Reporting.HtmlReportEnabled = false`)                                             |
+| `TUNIT_DISABLE_JSON_REPORT`         | -                               | Disables the machine-readable JSON sidecar (`context.Settings.Reporting.JsonReportEnabled = false`)                                  |
+| `TUNIT_DISABLE_ARTIFACT_UPLOAD`     | -                               | Keeps the HTML report file but skips the GitHub Actions artifact upload (`context.Settings.Reporting.ArtifactUploadEnabled = false`) |
+| `JUNIT_XML_OUTPUT_PATH`             | -                               | JUnit output path                                                                                                                    |
+| `TUNIT_MAX_PARALLEL_TESTS`          | `--maximum-parallel-tests`      | Max parallel tests                                                                                                                   |
+| `TUNIT_ADAPTIVE_PARALLELISM`        | `--adaptive-parallelism`        | Adjusts the parallel test limit while running (`1` to enable). Experimental                                                          |
+| `TUNIT_ADAPTIVE_MIN_PARALLEL_TESTS` | `--adaptive-min-parallel-tests` | Lowest limit adaptive parallelism goes to. Experimental                                                                              |
+| `TUNIT_ADAPTIVE_MAX_PARALLEL_TESTS` | `--adaptive-max-parallel-tests` | Highest limit adaptive parallelism goes to. Experimental                                                                             |
+| `TUNIT_DISABLE_THREADPOOL_TUNING`   | -                               | Disables the thread pool starvation monitor (`1` to disable)                                                                         |
+| `TUNIT_DISABLE_JIT_WARMUP`          | -                               | Disables background compilation of the engine's startup code (`1` to disable)                                                        |
+| `TUNIT_EXECUTION_MODE`              | `--reflection`                  | Selects source-generation (`sourcegeneration`/`aot`) or `reflection` execution mode                                                  |
+| `TUNIT_LOG_LEVEL`                   | `--log-level`                   | Minimum log level when the flag is not passed                                                                                        |
+| `TUNIT_DISCOVERY_DIAGNOSTICS`       | -                               | Enables discovery-time diagnostics (`1` to enable)                                                                                   |
+| `TUNIT_DIAGNOSTIC_CAST`             | -                               | Enables `CastHelper` conversion diagnostics (`true` to enable)                                                                       |
+| `TUNIT_ENABLE_IDE_STREAMING`        | -                               | Enable real-time IDE output streaming                                                                                                |
