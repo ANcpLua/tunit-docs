@@ -69,6 +69,18 @@ The default is TestResults in the directory that contains the test application.
 A global test execution timeout.
 Takes one argument as string in the format [h|m|s] where 'value' is float.
 
+--adaptive-parallelism
+Experimental. Adjust the number of parallel tests while running, based on machine load and throughput
+Programmatic equivalent: context.Settings.Parallelism.Adaptive
+
+--adaptive-min-parallel-tests
+Experimental. The lowest number of parallel tests --adaptive-parallelism goes to (defaults to a quarter of the starting limit)
+Programmatic equivalent: context.Settings.Parallelism.AdaptiveMinimumParallelTests
+
+--adaptive-max-parallel-tests
+Experimental. The highest number of parallel tests --adaptive-parallelism goes to (defaults to --maximum-parallel-tests, or 8 per processor)
+Programmatic equivalent: context.Settings.Parallelism.AdaptiveMaximumParallelTests
+
 --coverage
 Collect the code coverage using dotnet-coverage tool
 
@@ -88,6 +100,10 @@ Can also be set via TUNIT_DISABLE_LOGO environment variable.
 --fail-fast
 Cancel the test run after the first test failure
 Programmatic equivalent: context.Settings.Execution.FailFast
+
+--fail-on-unobserved-task-exceptions
+Fail the test run when a task faults and nothing observes its exception
+Programmatic equivalent: context.Settings.Execution.FailOnUnobservedTaskExceptions
 
 --maximum-parallel-tests
 Maximum Parallel Tests
@@ -139,15 +155,6 @@ Valid values are 'collapsible' (default) or 'full'.
 Display TUnit internals within stack traces.
 By default, TUnit frames are hidden to keep failure output focused on user code.
 Programmatic equivalent: context.Settings.Display.DetailedStackTrace
-
---output-json
-Write a JSON report of the test run.
-
---output-json-filename
-File name for the JSON report produced by --output-json.
-
---output-json-prefix
-File name prefix for the JSON report produced by --output-json.
 
 --report-html
 Available when Microsoft.Testing.Extensions.HtmlReport is not referenced.

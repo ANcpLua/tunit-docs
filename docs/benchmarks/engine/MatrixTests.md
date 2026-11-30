@@ -4,20 +4,20 @@
 
 Last Updated
 
-This benchmark was automatically generated on **2026-09-20** from the latest CI run.
+This benchmark was automatically generated on **2026-11-29** from the latest CI run.
 
-**Environment:** Ubuntu Latest • .NET SDK 10.0.401
+**Environment:** Ubuntu Latest • .NET SDK 11.0.100
 
 ## 📊 Results
 
 | Framework       | Version | Mean       | Median     | StdDev   |
 | --------------- | ------- | ---------- | ---------- | -------- |
-| **TUnit**       | 1.68.17 | 398.1 ms   | 396.6 ms   | 11.23 ms |
-| NUnit           | 4.6.1   | 1,710.4 ms | 1,710.9 ms | 81.77 ms |
-| MSTest          | 4.4.1   | 1,606.0 ms | 1,583.4 ms | 69.78 ms |
-| xUnit3          | 4.0.1   | 909.7 ms   | 893.4 ms   | 34.23 ms |
-| **TUnit (AOT)** | 1.68.17 | 118.9 ms   | 118.7 ms   | 0.63 ms  |
-| xUnit3\_AOT     | 4.0.1   | 277.1 ms   | 278.2 ms   | 4.53 ms  |
+| **TUnit**       | 1.88.0  | 469.2 ms   | 466.8 ms   | 14.55 ms |
+| NUnit           | 5.0.0   | 1,436.7 ms | 1,431.2 ms | 40.85 ms |
+| MSTest          | 4.5.3   | 1,345.7 ms | 1,350.1 ms | 29.38 ms |
+| xUnit3          | 4.0.3   | 730.2 ms   | 731.6 ms   | 26.26 ms |
+| **TUnit (AOT)** | 1.88.0  | 162.9 ms   | 162.8 ms   | 0.45 ms  |
+| xUnit3\_AOT     | 4.0.3   | 277.6 ms   | 277.1 ms   | 2.52 ms  |
 
 ## 📈 Visual Comparison
 
@@ -33,4 +33,4 @@ Methodology
 
 View the [benchmarks overview](/docs/benchmarks/.md) for methodology details and environment information.
 
-*Last generated: 2026-09-20T00:35:50.558Z*
+*Last generated: 2026-11-29T00:25:06.379Z*

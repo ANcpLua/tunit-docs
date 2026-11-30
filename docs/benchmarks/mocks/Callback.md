@@ -1,12 +1,12 @@
 # Callback Benchmark
 
-> Callback registration and execution — comparing **TUnit.Mocks** (source-generated) against runtime proxy-based mocking libraries.
+> Callback registration and execution — comparing **TUnit.Mocks** (source-generated) against other source-generated and runtime proxy-based mocking libraries.
 
 Last Updated
 
-This benchmark was automatically generated on **2026-09-21** from the latest CI run.
+This benchmark was automatically generated on **2026-11-30** from the latest CI run.
 
-**Environment:** Ubuntu Latest • .NET SDK 10.0.401
+**Environment:** Ubuntu Latest • .NET SDK 11.0.100
 
 ## 📊 Results
 
@@ -14,12 +14,12 @@ Callback registration and execution:
 
 | Library         | Mean        | Error     | StdDev    | Allocated |
 | --------------- | ----------- | --------- | --------- | --------- |
-| **TUnit.Mocks** | 423.2 ns    | 8.43 ns   | 14.08 ns  | 3.11 KB   |
-| Imposter        | 273.2 ns    | 5.03 ns   | 9.19 ns   | 2.66 KB   |
-| Mockolate       | 220.6 ns    | 4.41 ns   | 4.53 ns   | 1.8 KB    |
-| Moq             | 56,781.9 ns | 769.60 ns | 682.23 ns | 13.29 KB  |
-| NSubstitute     | 2,482.9 ns  | 35.35 ns  | 29.52 ns  | 7.85 KB   |
-| FakeItEasy      | 2,727.0 ns  | 25.78 ns  | 22.85 ns  | 7.44 KB   |
+| **TUnit.Mocks** | 326.8 ns    | 5.83 ns   | 5.46 ns   | 1216 B    |
+| Imposter        | 215.3 ns    | 2.30 ns   | 1.92 ns   | 848 B     |
+| Mockolate       | 182.5 ns    | 3.03 ns   | 5.53 ns   | 832 B     |
+| Moq             | 71,696.8 ns | 242.52 ns | 214.99 ns | 13565 B   |
+| NSubstitute     | 3,526.4 ns  | 67.86 ns  | 80.79 ns  | 8008 B    |
+| FakeItEasy      | 3,114.2 ns  | 55.48 ns  | 51.89 ns  | 7542 B    |
 
 <!-- -->
 
@@ -29,18 +29,18 @@ Callback registration and execution:
 
 | Library         | Mean        | Error     | StdDev    | Allocated |
 | --------------- | ----------- | --------- | --------- | --------- |
-| **TUnit.Mocks** | 498.9 ns    | 6.54 ns   | 5.47 ns   | 3.2 KB    |
-| Imposter        | 309.4 ns    | 4.40 ns   | 3.67 ns   | 2.82 KB   |
-| Mockolate       | 253.9 ns    | 2.91 ns   | 2.58 ns   | 1.84 KB   |
-| Moq             | 58,866.9 ns | 674.01 ns | 597.49 ns | 13.75 KB  |
-| NSubstitute     | 2,741.8 ns  | 44.45 ns  | 41.58 ns  | 8.41 KB   |
-| FakeItEasy      | 3,266.3 ns  | 49.16 ns  | 41.05 ns  | 9.4 KB    |
+| **TUnit.Mocks** | 421.5 ns    | 4.72 ns   | 4.41 ns   | 1400 B    |
+| Imposter        | 247.5 ns    | 4.40 ns   | 4.11 ns   | 896 B     |
+| Mockolate       | 213.8 ns    | 4.27 ns   | 5.24 ns   | 896 B     |
+| Moq             | 76,306.9 ns | 263.54 ns | 246.51 ns | 13980 B   |
+| NSubstitute     | 3,943.0 ns  | 46.22 ns  | 43.23 ns  | 8584 B    |
+| FakeItEasy      | 3,755.2 ns  | 75.04 ns  | 77.06 ns  | 9638 B    |
 
 <!-- -->
 
 ## 🎯 Key Insights
 
-This benchmark compares **TUnit.Mocks** (source-generated) against runtime proxy-based mocking libraries for callback registration and execution.
+This benchmark compares **TUnit.Mocks** (source-generated) against other source-generated and runtime proxy-based mocking libraries for callback registration and execution.
 
 ***
 
@@ -48,4 +48,4 @@ Methodology
 
 View the [mock benchmarks overview](/docs/benchmarks/mocks/.md) for methodology details and environment information.
 
-*Last generated: 2026-09-21T02:37:24.392Z*
+*Last generated: 2026-11-30T02:22:51.412Z*

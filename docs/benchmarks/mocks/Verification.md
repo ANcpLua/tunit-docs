@@ -1,25 +1,25 @@
 # Verification Benchmark
 
-> Verifying mock method calls — comparing **TUnit.Mocks** (source-generated) against runtime proxy-based mocking libraries.
+> Mock verification workflows, including creation, setup and invocation where applicable — comparing **TUnit.Mocks** (source-generated) against other source-generated and runtime proxy-based mocking libraries.
 
 Last Updated
 
-This benchmark was automatically generated on **2026-09-21** from the latest CI run.
+This benchmark was automatically generated on **2026-11-30** from the latest CI run.
 
-**Environment:** Ubuntu Latest • .NET SDK 10.0.401
+**Environment:** Ubuntu Latest • .NET SDK 11.0.100
 
 ## 📊 Results
 
-Verifying mock method calls:
+Mock verification workflows, including creation, setup and invocation where applicable:
 
 | Library         | Mean          | Error        | StdDev       | Allocated |
 | --------------- | ------------- | ------------ | ------------ | --------- |
-| **TUnit.Mocks** | 712.40 ns     | 4.861 ns     | 4.309 ns     | 3008 B    |
-| Imposter        | 842.11 ns     | 10.410 ns    | 9.737 ns     | 4688 B    |
-| Mockolate       | 453.26 ns     | 4.011 ns     | 3.349 ns     | 2128 B    |
-| Moq             | 346,685.21 ns | 1,434.223 ns | 1,119.747 ns | 24548 B   |
-| NSubstitute     | 7,202.64 ns   | 41.423 ns    | 36.721 ns    | 10064 B   |
-| FakeItEasy      | 7,593.69 ns   | 38.657 ns    | 36.160 ns    | 10722 B   |
+| **TUnit.Mocks** | 430.70 ns     | 2.420 ns     | 2.145 ns     | 1512 B    |
+| Imposter        | 250.68 ns     | 2.812 ns     | 2.630 ns     | 1096 B    |
+| Mockolate       | 185.66 ns     | 1.227 ns     | 1.025 ns     | 712 B     |
+| Moq             | 365,987.41 ns | 3,867.808 ns | 3,617.950 ns | 24300 B   |
+| NSubstitute     | 6,982.22 ns   | 64.598 ns    | 57.264 ns    | 10024 B   |
+| FakeItEasy      | 6,891.33 ns   | 41.743 ns    | 39.046 ns    | 10506 B   |
 
 <!-- -->
 
@@ -29,12 +29,12 @@ Verifying mock method calls:
 
 | Library         | Mean         | Error      | StdDev     | Allocated |
 | --------------- | ------------ | ---------- | ---------- | --------- |
-| **TUnit.Mocks** | 59.27 ns     | 0.369 ns   | 0.345 ns   | 320 B     |
-| Imposter        | 375.63 ns    | 2.852 ns   | 2.529 ns   | 2400 B    |
-| Mockolate       | 266.06 ns    | 1.491 ns   | 1.394 ns   | 1144 B    |
-| Moq             | 89,324.02 ns | 534.472 ns | 473.796 ns | 6918 B    |
-| NSubstitute     | 4,056.30 ns  | 34.456 ns  | 32.230 ns  | 7088 B    |
-| FakeItEasy      | 3,938.06 ns  | 27.526 ns  | 24.401 ns  | 5210 B    |
+| **TUnit.Mocks** | 50.99 ns     | 0.706 ns   | 0.626 ns   | 360 B     |
+| Imposter        | 126.47 ns    | 2.058 ns   | 1.824 ns   | 616 B     |
+| Mockolate       | 71.18 ns     | 1.339 ns   | 1.315 ns   | 368 B     |
+| Moq             | 93,567.52 ns | 346.495 ns | 324.112 ns | 6917 B    |
+| NSubstitute     | 3,669.66 ns  | 35.203 ns  | 31.207 ns  | 7056 B    |
+| FakeItEasy      | 3,292.43 ns  | 14.455 ns  | 12.814 ns  | 5105 B    |
 
 <!-- -->
 
@@ -44,18 +44,18 @@ Verifying mock method calls:
 
 | Library         | Mean          | Error        | StdDev       | Allocated |
 | --------------- | ------------- | ------------ | ------------ | --------- |
-| **TUnit.Mocks** | 1,377.30 ns   | 10.105 ns    | 9.452 ns     | 4472 B    |
-| Imposter        | 2,019.22 ns   | 25.754 ns    | 24.090 ns    | 11192 B   |
-| Mockolate       | 1,267.96 ns   | 13.265 ns    | 12.408 ns    | 5240 B    |
-| Moq             | 473,399.64 ns | 3,315.600 ns | 3,101.414 ns | 34699 B   |
-| NSubstitute     | 12,844.55 ns  | 48.286 ns    | 40.321 ns    | 16763 B   |
-| FakeItEasy      | 13,945.43 ns  | 190.230 ns   | 168.634 ns   | 19233 B   |
+| **TUnit.Mocks** | 800.88 ns     | 8.478 ns     | 7.931 ns     | 2528 B    |
+| Imposter        | 533.04 ns     | 9.572 ns     | 8.486 ns     | 2288 B    |
+| Mockolate       | 413.91 ns     | 2.773 ns     | 2.458 ns     | 1360 B    |
+| Moq             | 500,499.65 ns | 2,855.673 ns | 2,531.480 ns | 34890 B   |
+| NSubstitute     | 12,835.92 ns  | 89.848 ns    | 75.027 ns    | 16633 B   |
+| FakeItEasy      | 12,149.30 ns  | 72.642 ns    | 64.395 ns    | 18703 B   |
 
 <!-- -->
 
 ## 🎯 Key Insights
 
-This benchmark compares **TUnit.Mocks** (source-generated) against runtime proxy-based mocking libraries for verifying mock method calls.
+This benchmark compares **TUnit.Mocks** (source-generated) against other source-generated and runtime proxy-based mocking libraries for mock verification workflows, including creation, setup and invocation where applicable.
 
 ***
 
@@ -63,4 +63,4 @@ Methodology
 
 View the [mock benchmarks overview](/docs/benchmarks/mocks/.md) for methodology details and environment information.
 
-*Last generated: 2026-09-21T02:37:24.392Z*
+*Last generated: 2026-11-30T02:22:51.412Z*
