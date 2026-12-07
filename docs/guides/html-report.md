@@ -20,6 +20,10 @@ A machine-readable JSON sidecar (`{AssemblyName}-{os}-{tfm}.tunit-report.json`) 
 
 Running many test projects and want **one combined report instead of one per project**? See [Aggregated Reports](/docs/guides/report-aggregation.md).
 
+### Overlapping Sessions
+
+The HTML report assumes test sessions in the same process do not overlap when collecting traces and writing output files. In MTP server mode, overlapping sessions keep their test results and unobserved task exceptions separate, but share an activity listener, the resolved reporting setting, and the output path. A report's trace view can include spans from another session, and the last report written replaces the previous file. Run sessions sequentially when you need isolated trace views. Sequential sessions also reuse the output path, so copy each report before starting the next session to retain a report file for each one. Alternatively, run sessions in separate processes with distinct output paths.
+
 ## Features
 
 * **Summary Dashboard** — Total, passed, failed, skipped, and cancelled counts with a visual pass-rate donut chart
@@ -27,7 +31,8 @@ Running many test projects and want **one combined report instead of one per pro
 * **Search** — Type-ahead search to quickly filter tests by name, class, or category
 * **Status Filters** — Filter by All, Passed, Failed, Skipped, or Cancelled
 * **Class Grouping** — Tests are grouped by class with collapsible sections. Groups with failures auto-expand.
-* **OpenTelemetry Trace Timeline** — When your tests use `System.Diagnostics.Activity`, a waterfall timeline shows nested spans with durations
+* **OpenTelemetry Trace Timeline** — When your tests use `System.Diagnostics.Activity`, a waterfall timeline shows nested spans with durations. Click a span to pin its attributes and events; JSON values are pretty-printed and long values fold behind a preview
+* **AI Tab** — Tests that call an LLM through OpenTelemetry-instrumented clients get an extra tab showing each model call, tool call and agent run, with token usage. See [AI and LLM Calls](#ai-and-llm-calls)
 * **Retry Support** — Tests with retries show the final result with a retry badge
 
 ## Configuration
@@ -172,7 +177,7 @@ After the workflow run completes:
 
 note
 
-Distributed tracing requires .NET 8 or later.
+Distributed tracing requires .NET 10 or later.
 
 The HTML report automatically captures trace spans from **all** instrumented .NET libraries — not just TUnit's own spans. TUnit collects both per-test traces (`"TUnit"`) and runner lifecycle traces (`"TUnit.Lifecycle"`). When your test code calls HttpClient, ASP.NET Core, EF Core, or any library that emits `System.Diagnostics.Activity` spans, those spans appear as children in the test's trace timeline with no extra configuration.
 
@@ -279,6 +284,25 @@ This is useful when calling libraries that don't automatically propagate `Activi
 | Other instrumented libraries              | Yes                     | Any library using `System.Diagnostics.Activity`       |
 | External processes                        | No                      | Use `TestContext.RegisterTrace()` to link             |
 
+### AI and LLM Calls
+
+When a test's trace contains spans that follow the [OpenTelemetry GenAI semantic conventions](https://github.com/open-telemetry/semantic-conventions-genai), the test gets an **AI** tab. It only appears for tests that have that data. It shows:
+
+* each model call with its model, provider, duration and token usage (input, output, cached and reasoning tokens)
+* the conversation, rendered as messages: system instructions, user and assistant turns, tool calls and tool results. Messages a call shares with the previous call fold under **Earlier messages**, so each card highlights what is new
+* tool executions with their arguments and results, and agent runs with the calls nested beneath them
+* evaluation results (`gen_ai.evaluation.*`) and any other `gen_ai.*` attributes
+
+The run overview gains an **AI usage** card with totals across the run and the tests that used the most tokens.
+
+Any library that emits these spans works, including Microsoft.Extensions.AI, Semantic Kernel and the OpenAI and Azure AI SDKs. Older instrumentation is also recognised: deprecated attribute names such as `gen_ai.system` and `gen_ai.usage.prompt_tokens`, and messages recorded as span events. With Microsoft.Extensions.AI, add `UseOpenTelemetry()` to the chat client pipeline. Prompts and responses are recorded only when sensitive data is enabled, either with `.UseOpenTelemetry(configure: c => c.EnableSensitiveData = true)` or by setting `OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT=true`. Without it, the tab still shows models, timings and token counts.
+
+As with other libraries, make the call from the test's async flow so its spans join the test's trace.
+
+warning
+
+Recorded prompts and responses are embedded in the report. Enable sensitive data capture only when the report won't be shared beyond people who may see that content.
+
 ### Overhead
 
 The collector uses **smart sampling**: spans from known test traces are fully recorded, while unrelated activities receive only `PropagationData` (near-zero cost — no timing or tags collected). TUnit's own spans are always captured. External spans (HttpClient, ASP.NET Core, etc.) are capped at 100 per test to keep the report size manageable.
@@ -297,12 +321,12 @@ For test suites with 1,000+ tests, the report uses client-side rendering from em
 
 ### Trace Timeline Not Showing
 
-The trace timeline requires `System.Diagnostics.Activity` spans to be active during the test run. If your tests don't create activities, the trace section won't appear. TUnit's internal activities are captured automatically on .NET 8.0+.
+The trace timeline requires `System.Diagnostics.Activity` spans to be active during the test run. If your tests don't create activities, the trace section won't appear. TUnit's internal activities are captured automatically on .NET 10.0+.
 
 ### External Library Spans Not Appearing
 
 If spans from HttpClient, ASP.NET Core, or other libraries aren't showing in the trace timeline:
 
-* **Ensure .NET 8+** — distributed trace collection is not available on .NET Framework or .NET Standard targets
+* **Ensure .NET 10+** — distributed trace collection is not available on .NET Framework or .NET Standard targets
 * **Check the library is instrumented** — the library must use `System.Diagnostics.Activity` (most modern .NET libraries do)
 * **Verify async context flow** — the library call must happen within the test's async context (i.e., awaited from the test method or a hook). Fire-and-forget calls (`Task.Run` without await) may lose the `Activity.Current` context
